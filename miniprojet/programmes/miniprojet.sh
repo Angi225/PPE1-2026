@@ -8,7 +8,13 @@ fi
 FICHIERS=$1
 numero=1
 
-echo -e "numero\tURL\tcode HTTP\tencodage\tnombre mots"
+echo "<html>
+<head>
+<title>Tableau HTML</title>
+</head>
+<body>
+<table>
+<tr><th>numero</th><th>URL</th><th>code HTTP</th><th>encodage</th><th>nombre mots</th></tr>"
 
 while read -r URL;
 do
@@ -27,8 +33,11 @@ encoding=$(echo $content_type | grep -P -o "charset=\S+" | cut -d "=" -f2)
 
 Nmot=$(cat ./.data.tmp | lynx -dump -nolist -stdin| wc -w)
 
-echo -e "${numero}\t${URL}\t${http_code}\t${encoding}\t${Nmot}" 
+
+echo "<td>${numero}</td><td>${URL}</td><td>${http_code}</td><td>${encoding}</td><td>${Nmot}</td>"
 numero=$(expr $numero + 1)
 done < $FICHIERS 
-
+echo "</table>
+</body>
+</html>"
 rm ./.data.tmp
