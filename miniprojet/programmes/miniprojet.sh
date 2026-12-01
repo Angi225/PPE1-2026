@@ -1,27 +1,34 @@
  #!/usr/bin/env bash
 
+if [ $# -ne 1 ]; then
+	echo "le scipt attend 1 argument: le fichier d'URL" 
+	exit 1 
+fi
+
 FICHIERS=$1
 numero=1
 
-if (($# !=1)); then
-	echo "cette commande requiert exactement 1 argument" >&2
-	exit
-fi
-> tableau-fr.tsv
-while read -r line;
+echo -e "numero\tURL\tcode HTTP\tencodage\tnombre mots"
+
+while read -r URL;
 do
 
-	if [[ $line =~ ^https?:// ]]
-	then
-	   echo "ressemble à une URL valide" 
+data=$(curl -s -L -i -w "%{http_code}\n%{content_type}" -o ./.data.tmp ${URL})
 
-	else
-	   echo "ne ressemble pas à une URL valide"  
+http_code=$(echo "$data" | head -1)
+content_type=$(echo "$data" | tail -1)
+encoding=$(echo $content_type | grep -P -o "charset=\S+" | cut -d "=" -f2)
+
+	if [ -z "${encoding}" ]
+	then
+	   encoding="N/A"
+
 	fi
 
-resultat=$(curl -I "$line"|grep "HTTP/2 "| cut -d " " -f 2)
-Nmot=$(curl "$line"|wc --words)
+Nmot=$(cat ./.data.tmp | lynx -dump -nolist -stdin| wc -w)
 
-echo -e "$numero\t${line}\t$resultat\t$Nmot" >> tableau-fr.tsv
+echo -e "${numero}\t${URL}\t${http_code}\t${encoding}\t${Nmot}" 
 numero=$(expr $numero + 1)
 done < $FICHIERS 
+
+rm ./.data.tmp
