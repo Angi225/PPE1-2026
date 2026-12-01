@@ -34,7 +34,7 @@ encoding=$(echo $content_type | grep -P -o "charset=\S+" | cut -d "=" -f2)
 Nmot=$(cat ./.data.tmp | lynx -dump -nolist -stdin| wc -w)
 
 
-echo "<td>${numero}</td><td>${URL}</td><td>${http_code}</td><td>${encoding}</td><td>${Nmot}</td>"
+echo "<tr><td>${numero}</td><td>${URL}</td><td>${http_code}</td><td>${encoding}</td><td>${Nmot}</td></tr>"
 numero=$(expr $numero + 1)
 done < $FICHIERS 
 echo "</table>
